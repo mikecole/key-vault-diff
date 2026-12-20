@@ -156,6 +156,21 @@ Modify  ~");
     }
 
     [Fact]
+    public async Task RunAsync_ShowsDiffAgainWithSameClients_AfterCopying()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.A, ConsoleKey.Q };
+
+        SetDiffResults(new List<SecretDiffResult> { new("Foo", DiffOperation.Add) });
+
+        await _sut.RunAsync();
+
+        _secretDiffEngine.Verify(m => m.GetDiff(_sourceClient, _destinationClient), Times.Exactly(3));
+        _clientFactory.Verify(f => f.Create("source"), Times.Once);
+        _clientFactory.Verify(f => f.Create("destination"), Times.Once);
+        _consoleWrapper.GetOutput().Should().EndWith("Quitting...");
+    }
+
+    [Fact]
     public async Task RunAsync_ShowsCopySummary_WithAInput()
     {
         _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.Q };
