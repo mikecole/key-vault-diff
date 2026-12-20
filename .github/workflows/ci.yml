@@ -24,7 +24,7 @@ jobs:
         uses: ./.github/actions/build-and-test
 
       - name: Pack
-        run: dotnet pack src/cole.key-vault-diff/cole.key-vault-diff.csproj /p:Version=${{ env.version_prefix }}.${{ github.run_number }} /p:PackageVersion=${{ env.version_prefix }}.${{ github.run_number }} -c Release -o package
+        run: dotnet pack src/cole.key-vault-diff/cole.key-vault-diff.csproj /p:Version=${{ env.version_prefix }}.${{ github.run_number }} /p:PackageVersion=${{ env.version_prefix }}.${{ github.run_number }} -c Release -o package /p:ContinuousIntegrationBuild=true
 
       - name: NuGet Login
         id: login
