@@ -7,7 +7,7 @@ inputs:
   min-line-coverage:
     description: Minimum line coverage (percent) of cole.key-vault-diff, excluding generated code.
     required: false
-    default: '90'
+    default: '100'
 
 runs:
   using: composite
@@ -66,10 +66,15 @@ runs:
         python3 - "$report" <<'PY'
         import os, sys, xml.etree.ElementTree as ET
         root = ET.parse(sys.argv[1]).getroot()
-        actual = float(root.get("line-rate")) * 100
+        covered, valid = int(root.get("lines-covered")), int(root.get("lines-valid"))
+        actual = covered * 100 / valid
         minimum = float(os.environ["MIN_LINE_COVERAGE"])
-        print(f"Line coverage: {actual:.1f}% (minimum {minimum:.0f}%)")
+        print(f"Line coverage: {actual:.1f}% ({covered}/{valid} lines, minimum {minimum:.0f}%)")
         if actual < minimum:
+            uncovered = sorted({(c.get("filename"), int(l.get("number")))
+                                for c in root.iter("class") for l in c.iter("line") if l.get("hits") == "0"})
+            for filename, number in uncovered:
+                print(f"::error file=src/cole.key-vault-diff/{filename},line={number}::Line not covered by tests")
             print(f"::error::Line coverage {actual:.1f}% is below the minimum of {minimum:.0f}%")
             sys.exit(1)
         PY

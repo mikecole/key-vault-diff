@@ -68,4 +68,10 @@ public class ConsoleWrapperTests : IDisposable
         _error.ToString().Should().Be("oops" + Environment.NewLine);
         _output.ToString().Should().BeEmpty();
     }
+
+    [Fact]
+    public void IsInputRedirected_ReportsConsoleState()
+    {
+        _sut.IsInputRedirected.Should().Be(Console.IsInputRedirected);
+    }
 }
