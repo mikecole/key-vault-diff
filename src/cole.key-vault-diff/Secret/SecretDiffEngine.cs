@@ -51,7 +51,7 @@ public class SecretDiffEngine : ISecretDiffEngine
                 })
         );
 
-        return newAdds.Union(newDeletes).Union(matches).OrderBy(c => c.KeyName).ToList();
+        return newAdds.Concat(newDeletes).Concat(matches).OrderBy(c => c.KeyName).ToList();
     }
 
     private static bool IsDisabled(SecretProperties properties)

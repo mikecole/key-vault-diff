@@ -56,8 +56,8 @@ public class SecretCommandTests
         SetDiffResults(new List<SecretDiffResult>
         {
             new("Add", DiffOperation.Add),
-            new("Equals", DiffOperation.Equals),
             new("Delete", DiffOperation.Delete),
+            new("Equals", DiffOperation.Equals),
             new("Modify", DiffOperation.Modify)
         });
 
@@ -153,6 +153,21 @@ Modify  ~");
         consoleOutput.Should().NotContain("Writing Same...");
         consoleOutput.Should().NotContain("Writing Changed...");
         consoleOutput.Should().NotContain("Writing Unreadable...");
+    }
+
+    [Fact]
+    public async Task RunAsync_ShowsDiffAgainWithSameClients_AfterCopying()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.A, ConsoleKey.Q };
+
+        SetDiffResults(new List<SecretDiffResult> { new("Foo", DiffOperation.Add) });
+
+        await _sut.RunAsync();
+
+        _secretDiffEngine.Verify(m => m.GetDiff(_sourceClient, _destinationClient), Times.Exactly(3));
+        _clientFactory.Verify(f => f.Create("source"), Times.Once);
+        _clientFactory.Verify(f => f.Create("destination"), Times.Once);
+        _consoleWrapper.GetOutput().Should().EndWith("Quitting...");
     }
 
     [Fact]

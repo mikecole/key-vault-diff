@@ -45,6 +45,15 @@ public class CliTests
     }
 
     [Fact]
+    public async Task Help_DescribesTool()
+    {
+        var (exitCode, output, _) = await Run("--help");
+
+        exitCode.Should().Be(0);
+        output.Should().Contain("Compares the contents of two Azure Key Vaults.");
+    }
+
+    [Fact]
     public async Task SecretHelp_ListsOptions()
     {
         var (exitCode, output, _) = await Run("secret", "--help");
