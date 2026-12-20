@@ -107,11 +107,29 @@ public class SecretCommand
                 break;
             case ConsoleKey.A:
                 _consoleWrapper.WriteLine("Adding...");
-                foreach (var secret in results.Where(r => r.Operation == DiffOperation.Add))
+                var toAdd = results.Where(r => r.Operation == DiffOperation.Add).ToList();
+                var skipped = new List<string>();
+
+                foreach (var secret in toAdd)
                 {
                     _consoleWrapper.WriteLine($"Writing {secret.KeyName}...");
-                    await _secretWriter.CreateSecret(source, destination, secret.KeyName);
+
+                    var writeResult = await _secretWriter.CreateSecret(source, destination, secret.KeyName);
+
+                    if (!writeResult.Succeeded)
+                    {
+                        skipped.Add(secret.KeyName);
+                        _consoleWrapper.WriteLine($"Skipped {secret.KeyName}: {DescribeFailure(writeResult)}");
+                    }
                 }
+
+                var summary = $"Copied {toAdd.Count - skipped.Count} of {toAdd.Count} new secrets.";
+                if (skipped.Any())
+                {
+                    summary += $" {skipped.Count} skipped: {string.Join(", ", skipped)}";
+                }
+
+                _consoleWrapper.WriteLine(summary);
 
                 await RunAsync();
                 break;
@@ -119,5 +137,15 @@ public class SecretCommand
                 _consoleWrapper.Write("Unrecognized. Quitting...");
                 break;
         }
+    }
+
+    private static string DescribeFailure(SecretWriteResult result)
+    {
+        return result.Status switch
+        {
+            SecretWriteStatus.SoftDeletedInDestination =>
+                $"{result.SecretName} is soft-deleted in the destination; recover or purge it first.",
+            _ => throw new ArgumentOutOfRangeException(nameof(result), result.Status, null)
+        };
     }
 }

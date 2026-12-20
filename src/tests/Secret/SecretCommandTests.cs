@@ -23,6 +23,10 @@ public class SecretCommandTests
 
         SetDiffResults(new List<SecretDiffResult>());
 
+        _secretWriter
+            .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), It.IsAny<string>()))
+            .ReturnsAsync((SecretClient _, SecretClient _, string name) => SecretWriteResult.Copied(name));
+
         _sut = new SecretCommand(_secretDiffEngine.Object, _consoleWrapper, _secretWriter.Object,
             _clientFactory.Object)
         {
@@ -149,6 +153,44 @@ Modify  ~");
         consoleOutput.Should().NotContain("Writing Same...");
         consoleOutput.Should().NotContain("Writing Changed...");
         consoleOutput.Should().NotContain("Writing Unreadable...");
+    }
+
+    [Fact]
+    public async Task RunAsync_ShowsCopySummary_WithAInput()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.Q };
+
+        SetDiffResults(new List<SecretDiffResult> { new("Foo", DiffOperation.Add), new("Bar", DiffOperation.Add) });
+
+        await _sut.RunAsync();
+
+        _consoleWrapper.GetOutput().Should().Contain("Copied 2 of 2 new secrets.");
+    }
+
+    [Fact]
+    public async Task RunAsync_ContinuesCopying_WhenSecretIsSoftDeletedInDestination()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.Q };
+
+        SetDiffResults(new List<SecretDiffResult>
+        {
+            new("A", DiffOperation.Add),
+            new("B", DiffOperation.Add),
+            new("C", DiffOperation.Add)
+        });
+
+        _secretWriter
+            .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), "B"))
+            .ReturnsAsync(SecretWriteResult.SoftDeletedInDestination("B"));
+
+        await _sut.RunAsync();
+
+        _secretWriter.Verify(m => m.CreateSecret(_sourceClient, _destinationClient, "A"));
+        _secretWriter.Verify(m => m.CreateSecret(_sourceClient, _destinationClient, "C"));
+
+        var output = _consoleWrapper.GetOutput();
+        output.Should().Contain("Skipped B: B is soft-deleted in the destination; recover or purge it first.");
+        output.Should().Contain("Copied 2 of 3 new secrets. 1 skipped: B");
     }
 
     [Fact]
