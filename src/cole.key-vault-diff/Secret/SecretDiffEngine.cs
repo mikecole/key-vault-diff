@@ -9,6 +9,20 @@ public interface ISecretDiffEngine
 
 public class SecretDiffEngine : ISecretDiffEngine
 {
+    /// <summary>
+    /// How many secrets are read at once by default. Key Vault throttles each vault per caller,
+    /// so reading every secret at once fails with 429 responses on large vaults.
+    /// </summary>
+    public const int DefaultMaxConcurrentReads = 10;
+
+    private readonly int _maxConcurrentReads;
+
+    public SecretDiffEngine(int maxConcurrentReads = DefaultMaxConcurrentReads)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxConcurrentReads, 1);
+        _maxConcurrentReads = maxConcurrentReads;
+    }
+
     public async Task<List<SecretDiffResult>> GetDiff(SecretClient sourceClient, SecretClient destinationClient)
     {
         // Key Vault secret names are case-insensitive, so "Foo" and "foo" are the same secret.
@@ -29,6 +43,8 @@ public class SecretDiffEngine : ISecretDiffEngine
             .Where(c => !sourceSecrets.ContainsKey(c.Key))
             .Select(c => new SecretDiffResult(c.Key, DiffOperation.Delete));
 
+        using var readLimit = new SemaphoreSlim(_maxConcurrentReads);
+
         var matches = await Task.WhenAll(
             sourceSecrets
                 .Where(c => destinationSecrets.ContainsKey(c.Key))
@@ -41,13 +57,21 @@ public class SecretDiffEngine : ISecretDiffEngine
                         return new SecretDiffResult(c.Key, DiffOperation.Disabled);
                     }
 
-                    var sourceSecret = await sourceClient.GetSecretAsync(c.Key);
-                    var destinationSecret = await destinationClient.GetSecretAsync(destinationProperties.Name);
+                    await readLimit.WaitAsync();
+                    try
+                    {
+                        var sourceSecret = await sourceClient.GetSecretAsync(c.Key);
+                        var destinationSecret = await destinationClient.GetSecretAsync(destinationProperties.Name);
 
-                    return new SecretDiffResult(c.Key,
-                        sourceSecret.Value.Value.Equals(destinationSecret.Value.Value)
-                            ? DiffOperation.Equals
-                            : DiffOperation.Modify);
+                        return new SecretDiffResult(c.Key,
+                            sourceSecret.Value.Value.Equals(destinationSecret.Value.Value)
+                                ? DiffOperation.Equals
+                                : DiffOperation.Modify);
+                    }
+                    finally
+                    {
+                        readLimit.Release();
+                    }
                 })
         );
 
