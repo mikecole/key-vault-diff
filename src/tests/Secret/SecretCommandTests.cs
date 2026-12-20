@@ -383,6 +383,30 @@ Same      =");
         _consoleWrapper.GetError().Should().StartWith("Couldn't sign in to Azure.");
     }
 
+    [Fact]
+    public async Task RunAsync_Throws_ForUndefinedDiffOperation()
+    {
+        SetDiffResults(new List<SecretDiffResult> { new("A", (DiffOperation)99) });
+
+        var act = () => _sut.RunAsync();
+
+        (await act.Should().ThrowAsync<ArgumentOutOfRangeException>()).WithParameterName("operation");
+    }
+
+    [Fact]
+    public async Task RunAsync_Throws_ForUndefinedWriteStatus()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A };
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Add) });
+        _secretWriter
+            .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), "A"))
+            .ReturnsAsync(new SecretWriteResult("A", (SecretWriteStatus)99));
+
+        var act = () => _sut.RunAsync();
+
+        (await act.Should().ThrowAsync<ArgumentOutOfRangeException>()).WithParameterName("result");
+    }
+
     [Theory]
     [InlineData(null, "destination", "Source")]
     [InlineData("", "destination", "Source")]

@@ -38,14 +38,14 @@ public static class FriendlyErrors
     // for example when the vault's host name doesn't resolve or the connection is refused.
     private static bool IsTransportFailure(AggregateException aggregate)
     {
-        return aggregate.InnerExceptions.All(e => e is RequestFailedException { Status: 0 });
+        return aggregate.InnerExceptions.Count > 0 &&
+               aggregate.InnerExceptions.All(e => e is RequestFailedException { Status: 0 });
     }
 
     private static Exception Innermost(Exception exception)
     {
-        return exception is AggregateException { InnerExceptions.Count: > 0 } aggregate
-            ? aggregate.InnerExceptions[0]
-            : exception;
+        // Only transport-failure aggregates get this far, and they always hold at least one exception.
+        return exception is AggregateException aggregate ? aggregate.InnerExceptions[0] : exception;
     }
 
     private static string FirstLine(string text)

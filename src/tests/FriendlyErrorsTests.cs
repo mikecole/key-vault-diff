@@ -32,4 +32,10 @@ public class FriendlyErrorsTests
             "Couldn't reach Key Vault. Check the vault names and any firewall or network rules." +
             Environment.NewLine + "Details: Name or service not known (x.vault.azure.net:443)");
     }
+
+    [Fact]
+    public void TryDescribe_LeavesEmptyAggregateExceptionsAlone()
+    {
+        FriendlyErrors.TryDescribe(new AggregateException(), out _).Should().BeFalse();
+    }
 }
