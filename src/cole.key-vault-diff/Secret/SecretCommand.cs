@@ -45,6 +45,19 @@ public class SecretCommand
         var source = _clientFactory.Create(Source);
         var destination = _clientFactory.Create(Destination);
 
+        try
+        {
+            return await CompareAndPrompt(source, destination);
+        }
+        catch (Exception e) when (FriendlyErrors.TryDescribe(e, out var message))
+        {
+            _consoleWrapper.WriteError(message);
+            return ExitCodes.Error;
+        }
+    }
+
+    private async Task<int> CompareAndPrompt(SecretClient source, SecretClient destination)
+    {
         // Show the diff, then act on the user's choice. Copying shows the updated diff again;
         // any other choice ends the command. Without a prompt, the diff is shown once.
         while (true)

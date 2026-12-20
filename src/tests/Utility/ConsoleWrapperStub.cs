@@ -5,6 +5,7 @@ namespace tests.Utility;
 
 public class ConsoleWrapperStub : IConsoleWrapper
 {
+    private readonly StringBuilder _error = new();
     private readonly StringBuilder _output = new();
 
     public List<ConsoleKey> ConsoleKeyQueue { get; set; } = new();
@@ -36,6 +37,16 @@ public class ConsoleWrapperStub : IConsoleWrapper
     public void WriteLine()
     {
         _output.AppendLine();
+    }
+
+    public void WriteError(string value)
+    {
+        _error.AppendLine(value);
+    }
+
+    public string GetError()
+    {
+        return _error.ToString();
     }
 
     public string GetOutput()

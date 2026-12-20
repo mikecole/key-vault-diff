@@ -9,6 +9,7 @@ public interface IConsoleWrapper
     void Write(string? value);
     void WriteLine(string? value);
     void WriteLine();
+    void WriteError(string value);
 }
 
 public class ConsoleWrapper : IConsoleWrapper
@@ -34,5 +35,10 @@ public class ConsoleWrapper : IConsoleWrapper
     public void WriteLine()
     {
         Console.WriteLine();
+    }
+
+    public void WriteError(string value)
+    {
+        Console.Error.WriteLine(value);
     }
 }

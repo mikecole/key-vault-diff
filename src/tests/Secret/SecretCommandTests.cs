@@ -1,4 +1,6 @@
-﻿using Azure.Security.KeyVault.Secrets;
+﻿using Azure;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
@@ -321,6 +323,64 @@ Same      =");
         var output = _consoleWrapper.GetOutput();
         output.Should().Contain("A  =");
         output.Should().NotContain("Options:");
+    }
+
+    [Fact]
+    public async Task RunAsync_ExplainsSignInFailure()
+    {
+        _secretDiffEngine.Setup(m => m.GetDiff(_sourceClient, _destinationClient))
+            .ThrowsAsync(new CredentialUnavailableException("DefaultAzureCredential failed to retrieve a token."));
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.Error);
+        _consoleWrapper.GetError().Should().Be(
+            "Couldn't sign in to Azure. Sign in (for example with `az login`) and try again." + Environment.NewLine +
+            "Details: DefaultAzureCredential failed to retrieve a token." + Environment.NewLine);
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    public async Task RunAsync_ExplainsAccessDenied(int status)
+    {
+        _secretDiffEngine.Setup(m => m.GetDiff(_sourceClient, _destinationClient))
+            .ThrowsAsync(new RequestFailedException(status, "Caller is not authorized.\nStatus: 403 (Forbidden)"));
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.Error);
+        _consoleWrapper.GetError().Should().Be(
+            $"Key Vault denied access (status {status}). The signed-in identity needs permission to list and get " +
+            "secrets in both vaults." + Environment.NewLine +
+            "Details: Caller is not authorized." + Environment.NewLine);
+    }
+
+    [Fact]
+    public async Task RunAsync_ExplainsOtherServiceErrors()
+    {
+        _secretDiffEngine.Setup(m => m.GetDiff(_sourceClient, _destinationClient))
+            .ThrowsAsync(new RequestFailedException(500, "Internal error"));
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.Error);
+        _consoleWrapper.GetError().Should().StartWith("Key Vault returned an error (status 500).");
+    }
+
+    [Fact]
+    public async Task RunAsync_ExplainsSignInFailure_WhenCopying()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A };
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Add) });
+        _secretWriter
+            .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), "A"))
+            .ThrowsAsync(new AuthenticationFailedException("Token expired"));
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.Error);
+        _consoleWrapper.GetError().Should().StartWith("Couldn't sign in to Azure.");
     }
 
     [Theory]
