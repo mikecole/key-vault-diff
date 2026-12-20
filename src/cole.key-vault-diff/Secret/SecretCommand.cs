@@ -50,8 +50,6 @@ public class SecretCommand
             return;
         }
 
-        results = results.OrderBy(c => c.KeyName).ToList();
-
         var maxKeyNameLength = results
             .Select(c => c.KeyName.Length)
             .Max();

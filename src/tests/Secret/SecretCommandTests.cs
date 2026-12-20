@@ -56,8 +56,8 @@ public class SecretCommandTests
         SetDiffResults(new List<SecretDiffResult>
         {
             new("Add", DiffOperation.Add),
-            new("Equals", DiffOperation.Equals),
             new("Delete", DiffOperation.Delete),
+            new("Equals", DiffOperation.Equals),
             new("Modify", DiffOperation.Modify)
         });
 
