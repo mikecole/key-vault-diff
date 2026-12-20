@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  id-token: write
+  contents: read
+
 env:
   version_prefix: '0.0'
 
@@ -30,5 +34,11 @@ jobs:
       - name: Pack
         run: dotnet pack src/cole.key-vault-diff/cole.key-vault-diff.csproj /p:Version=${{ env.version_prefix }}.${{ github.run_number }} /p:PackageVersion=${{ env.version_prefix }}.${{ github.run_number }} -c Release -o package
 
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: mikecole
+
       - name: Publish
-        run: dotnet nuget push package/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{secrets.NUGET_API_KEY}}
+        run: dotnet nuget push package/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
