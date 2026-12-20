@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /src
+    schedule:
+      interval: weekly
+    groups:
+      azure:
+        patterns:
+          - "Azure.*"
+      xunit:
+        patterns:
+          - "xunit*"
+    ignore:
+      # FluentAssertions 8+ requires a paid license for commercial use.
+      - dependency-name: FluentAssertions
+        versions: [">= 8.0.0"]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/build-and-test
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
