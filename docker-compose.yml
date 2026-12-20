@@ -4,10 +4,3 @@ services:
     image: nagyesta/lowkey-vault:7.4.38@sha256:703b88c010ca3c3c54cee44ee099cf582d5f7519c6ba098da7b48347d22b6908
     ports:
       - "8443:8443"
-  assumed-identity:
-    container_name: assumed-identity-dotnet
-    image: nagyesta/assumed-identity:1.1.30@sha256:56475f617b3223ce84241a95b20710f778a9bebbc0fa4aa0b6ca0496f71ac3ed
-    ports:
-      - "8080:8080"
-    environment:
-      ASSUMED_ID_PORT: "8080"
