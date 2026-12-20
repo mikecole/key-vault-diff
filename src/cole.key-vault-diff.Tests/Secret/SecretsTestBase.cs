@@ -1,8 +1,8 @@
 using Azure.Security.KeyVault.Certificates;
 using Azure.Security.KeyVault.Secrets;
-using tests.Utility;
+using cole.key_vault_diff.Tests.Utility;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 [Collection(LowkeyVaultCollection.Name)]
 public abstract class SecretsTestBase
@@ -14,12 +14,12 @@ public abstract class SecretsTestBase
         const string sourceUri = "https://127.0.0.1:8443";
         const string destinationUri = "https://localhost:8443";
 
-        await LowKeyManagementApi.DeleteVault(sourceUri);
-        await LowKeyManagementApi.PurgeDeletedVault(sourceUri);
-        await LowKeyManagementApi.CreateVault(sourceUri);
-        await LowKeyManagementApi.DeleteVault(destinationUri);
-        await LowKeyManagementApi.PurgeDeletedVault(destinationUri);
-        await LowKeyManagementApi.CreateVault(destinationUri);
+        await LowkeyManagementApi.DeleteVault(sourceUri);
+        await LowkeyManagementApi.PurgeDeletedVault(sourceUri);
+        await LowkeyManagementApi.CreateVault(sourceUri);
+        await LowkeyManagementApi.DeleteVault(destinationUri);
+        await LowkeyManagementApi.PurgeDeletedVault(destinationUri);
+        await LowkeyManagementApi.CreateVault(destinationUri);
 
         return new ValueTuple<SecretClient, SecretClient>(GetKeyVaultSecretClient(new Uri(sourceUri)),
             GetKeyVaultSecretClient(new Uri(destinationUri)));
@@ -27,7 +27,7 @@ public abstract class SecretsTestBase
 
     private SecretClient GetKeyVaultSecretClient(Uri uri)
     {
-        var credentials = new NoopCredentials();
+        var credentials = new NoopCredential();
 
         var options = new SecretClientOptions { DisableChallengeResourceVerification = true };
 
@@ -36,7 +36,7 @@ public abstract class SecretsTestBase
 
     protected CertificateClient GetKeyVaultCertificateClient(Uri uri)
     {
-        var credentials = new NoopCredentials();
+        var credentials = new NoopCredential();
 
         var options = new CertificateClientOptions(CertificateClientOptions.ServiceVersion.V7_3)
         {

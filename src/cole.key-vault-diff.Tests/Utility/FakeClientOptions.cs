@@ -1,7 +1,7 @@
 using Azure.Core;
 using Azure.Core.Pipeline;
 
-namespace tests.Utility;
+namespace cole.key_vault_diff.Tests.Utility;
 
 public static class FakeClientOptions
 {

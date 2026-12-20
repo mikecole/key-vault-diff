@@ -1,14 +1,13 @@
 using System.CommandLine.IO;
 using Azure.Security.KeyVault.Secrets;
-using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
+using cole.key_vault_diff.Tests.Utility;
 using DotMake.CommandLine;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using tests.Utility;
 
-namespace tests;
+namespace cole.key_vault_diff.Tests;
 
 /// <summary>
 /// Runs the real command-line definition, as users invoke it, through the real service registration.

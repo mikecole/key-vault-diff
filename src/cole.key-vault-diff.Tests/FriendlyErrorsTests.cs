@@ -1,8 +1,7 @@
 using Azure;
-using cole.key_vault_diff;
 using FluentAssertions;
 
-namespace tests;
+namespace cole.key_vault_diff.Tests;
 
 public class FriendlyErrorsTests
 {

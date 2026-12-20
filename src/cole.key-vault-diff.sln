@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "cole.key-vault-diff", "cole.key-vault-diff\cole.key-vault-diff.csproj", "{DBD56299-1929-48C2-A061-8156725F0ABD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tests", "tests\tests.csproj", "{3761D519-9789-4FD0-8F43-7B9260D3C358}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "cole.key-vault-diff.Tests", "cole.key-vault-diff.Tests\cole.key-vault-diff.Tests.csproj", "{3761D519-9789-4FD0-8F43-7B9260D3C358}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

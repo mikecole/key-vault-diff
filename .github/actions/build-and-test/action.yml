@@ -49,7 +49,7 @@ runs:
       shell: bash
       run: >
         dotnet test src/ -c Release --no-build
-        --settings src/tests/coverage.runsettings
+        --settings src/cole.key-vault-diff.Tests/coverage.runsettings
         --results-directory "$RUNNER_TEMP/coverage"
 
     - name: Coverage summary

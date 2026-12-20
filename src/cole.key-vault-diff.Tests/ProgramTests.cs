@@ -1,8 +1,7 @@
 using System.Diagnostics;
-using cole.key_vault_diff;
 using FluentAssertions;
 
-namespace tests;
+namespace cole.key_vault_diff.Tests;
 
 /// <summary>
 /// Runs the built tool as a separate process, to check what Program.cs hands back to the shell.
