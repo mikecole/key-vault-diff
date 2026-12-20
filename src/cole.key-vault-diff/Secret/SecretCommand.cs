@@ -1,21 +1,22 @@
-﻿using Azure.Identity;
-using Azure.Security.KeyVault.Secrets;
-using DotMake.CommandLine;
+﻿using DotMake.CommandLine;
 
 namespace cole.key_vault_diff.Secret;
 
 [CliCommand(Description = "Performs a diff on Key Vault secrets", Parent = typeof(RootCommand))]
 public class SecretCommand
 {
+    private readonly ISecretClientFactory _clientFactory;
     private readonly IConsoleWrapper _consoleWrapper;
     private readonly ISecretDiffEngine _engine;
     private readonly ISecretWriter _secretWriter;
 
-    public SecretCommand(ISecretDiffEngine engine, IConsoleWrapper consoleWrapper, ISecretWriter secretWriter)
+    public SecretCommand(ISecretDiffEngine engine, IConsoleWrapper consoleWrapper, ISecretWriter secretWriter,
+        ISecretClientFactory clientFactory)
     {
         _engine = engine;
         _consoleWrapper = consoleWrapper;
         _secretWriter = secretWriter;
+        _clientFactory = clientFactory;
     }
 
     [CliOption(Description = "Source Key Vault name", Required = true)]
@@ -38,9 +39,8 @@ public class SecretCommand
 
         _consoleWrapper.WriteLine("Comparing key vault secrets...");
 
-        var source = new SecretClient(new Uri($"https://{Source}.vault.azure.net/"), new DefaultAzureCredential());
-        var destination = new SecretClient(new Uri($"https://{Destination}.vault.azure.net/"),
-            new DefaultAzureCredential());
+        var source = _clientFactory.Create(Source);
+        var destination = _clientFactory.Create(Destination);
 
         var results = await _engine.GetDiff(source, destination);
 

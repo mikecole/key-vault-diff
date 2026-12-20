@@ -11,13 +11,20 @@ public class SecretCommandTests
     private readonly ConsoleWrapperStub _consoleWrapper = new();
     private readonly Mock<ISecretDiffEngine> _secretDiffEngine = new();
     private readonly Mock<ISecretWriter> _secretWriter = new();
+    private readonly Mock<ISecretClientFactory> _clientFactory = new();
+    private readonly SecretClient _sourceClient = CreateClient("source");
+    private readonly SecretClient _destinationClient = CreateClient("destination");
     private readonly SecretCommand _sut;
 
     public SecretCommandTests()
     {
+        _clientFactory.Setup(f => f.Create("source")).Returns(_sourceClient);
+        _clientFactory.Setup(f => f.Create("destination")).Returns(_destinationClient);
+
         SetDiffResults(new List<SecretDiffResult>());
 
-        _sut = new SecretCommand(_secretDiffEngine.Object, _consoleWrapper, _secretWriter.Object)
+        _sut = new SecretCommand(_secretDiffEngine.Object, _consoleWrapper, _secretWriter.Object,
+            _clientFactory.Object)
         {
             Source = "source", Destination = "destination"
         };
@@ -108,10 +115,8 @@ Modify  ~");
 
         await _sut.RunAsync();
 
-        _secretWriter.Verify(m => m.CreateSecret(It.Is<SecretClient>(c => c.VaultUri.ToString().Contains("source")),
-            It.Is<SecretClient>(c => c.VaultUri.ToString().Contains("destination")), "Foo"));
-        _secretWriter.Verify(m => m.CreateSecret(It.Is<SecretClient>(c => c.VaultUri.ToString().Contains("source")),
-            It.Is<SecretClient>(c => c.VaultUri.ToString().Contains("destination")), "Bar"));
+        _secretWriter.Verify(m => m.CreateSecret(_sourceClient, _destinationClient, "Foo"));
+        _secretWriter.Verify(m => m.CreateSecret(_sourceClient, _destinationClient, "Bar"));
 
         var consoleOutput = _consoleWrapper.GetOutput();
         consoleOutput.Should().Contain("Writing Foo...");
@@ -144,11 +149,31 @@ Modify  ~");
         consoleOutput.Should().NotContain("Writing Changed...");
     }
 
+    [Theory]
+    [InlineData(null, "destination", "Source")]
+    [InlineData("", "destination", "Source")]
+    [InlineData(" ", "destination", "Source")]
+    [InlineData("source", null, "Destination")]
+    [InlineData("source", "", "Destination")]
+    [InlineData("source", " ", "Destination")]
+    public async Task RunAsync_Throws_WhenVaultNameMissing(string? source, string? destination, string parameter)
+    {
+        _sut.Source = source;
+        _sut.Destination = destination;
+
+        var act = () => _sut.RunAsync();
+
+        (await act.Should().ThrowAsync<ArgumentNullException>()).WithParameterName(parameter);
+        _clientFactory.VerifyNoOtherCalls();
+    }
+
     private void SetDiffResults(List<SecretDiffResult> results)
     {
-        _secretDiffEngine.Setup(mock => mock.GetDiff(
-                It.Is<SecretClient>(s => s.VaultUri.ToString().Equals("https://source.vault.azure.net/")),
-                It.Is<SecretClient>(s => s.VaultUri.ToString().Equals("https://destination.vault.azure.net/"))))
-            .ReturnsAsync(results);
+        _secretDiffEngine.Setup(mock => mock.GetDiff(_sourceClient, _destinationClient)).ReturnsAsync(results);
+    }
+
+    private static SecretClient CreateClient(string vaultName)
+    {
+        return new SecretClient(SecretClientFactory.GetVaultUri(vaultName), new NoopCredentials());
     }
 }

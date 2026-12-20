@@ -34,4 +34,12 @@
     <None Remove="OpenApi\LowKeyManagementApi.json"/>
   </ItemGroup>
 
+  <!-- DotMake.CommandLine's source generator flows in through the project reference. The test project defines no
+       commands, and a second generated CliServiceExtensions would clash with the tool's own, so leave it out. -->
+  <Target Name="RemoveDotMakeSourceGenerator" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'DotMake.CommandLine.SourceGeneration'" />
+    </ItemGroup>
+  </Target>
+
 </Project>
