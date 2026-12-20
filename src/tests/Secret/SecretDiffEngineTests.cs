@@ -104,12 +104,15 @@ public class SecretDiffEngineTests : SecretsTestBase
                 }, options => options.WithStrictOrdering());
     }
 
-    [Fact]
-    public async Task GetDiff_DoesNotIncludeManagedSecrets()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetDiff_DoesNotIncludeManagedSecrets(bool certificateInSource)
     {
         var vaults = await GetCleanVaults();
 
-        var certificateClient = GetKeyVaultCertificateClient(vaults.DestinationClient.VaultUri);
+        var certificateVault = certificateInSource ? vaults.SourceClient : vaults.DestinationClient;
+        var certificateClient = GetKeyVaultCertificateClient(certificateVault.VaultUri);
 
         var certificatePolicy = new CertificatePolicy("Self", "CN=example.com")
         {

@@ -118,6 +118,32 @@ Modify  ~");
         consoleOutput.Should().Contain("Writing Bar...");
     }
 
+    [Fact]
+    public async Task RunAsync_CopiesOnlyAddedSecrets_WithAInput()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.Q };
+
+        SetDiffResults(new List<SecretDiffResult>
+        {
+            new("Added", DiffOperation.Add),
+            new("Deleted", DiffOperation.Delete),
+            new("Same", DiffOperation.Equals),
+            new("Changed", DiffOperation.Modify)
+        });
+
+        await _sut.RunAsync();
+
+        _secretWriter.Verify(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), "Added"),
+            Times.Once);
+        _secretWriter.VerifyNoOtherCalls();
+
+        var consoleOutput = _consoleWrapper.GetOutput();
+        consoleOutput.Should().Contain("Writing Added...");
+        consoleOutput.Should().NotContain("Writing Deleted...");
+        consoleOutput.Should().NotContain("Writing Same...");
+        consoleOutput.Should().NotContain("Writing Changed...");
+    }
+
     private void SetDiffResults(List<SecretDiffResult> results)
     {
         _secretDiffEngine.Setup(mock => mock.GetDiff(
