@@ -41,5 +41,8 @@ Code style is defined in `.editorconfig`. CI fails if `dotnet format` would chan
 
 The tests need lowkey-vault running (`docker compose up -d`), and CI requires 100% line coverage.
 
+### Releasing ###
+Merging to `main` only builds and tests. To publish to NuGet, create a GitHub release with a tag like `v1.2.0`, and use **Generate release notes** for the changelog. The tag becomes the package version (semantic versioning). A tag with a suffix, such as `v1.3.0-beta.1`, publishes a prerelease.
+
 ## Support ##
 Open a Github Issue.

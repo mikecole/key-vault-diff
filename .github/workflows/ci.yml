@@ -1,36 +1,57 @@
-name: publish
+name: ci
 
+# Pushes to main build and test only. Publishing a GitHub release (tag v1.2.3)
+# builds, tests and publishes that version to NuGet.
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   id-token: write
   contents: read
 
-env:
-  version_prefix: '0.0'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build_and_publish:
     runs-on: ubuntu-latest
-    name: publish
+    name: build-and-publish
 
     steps:
+      - name: Get version from release tag
+        id: version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Release tag '$TAG' is not a version like v1.2.3 or v1.2.3-beta.1"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
 
       - name: Build and test
         uses: ./.github/actions/build-and-test
 
       - name: Pack
-        run: dotnet pack src/cole.key-vault-diff/cole.key-vault-diff.csproj /p:Version=${{ env.version_prefix }}.${{ github.run_number }} /p:PackageVersion=${{ env.version_prefix }}.${{ github.run_number }} -c Release -o package /p:ContinuousIntegrationBuild=true
+        if: github.event_name == 'release'
+        run: dotnet pack src/cole.key-vault-diff/cole.key-vault-diff.csproj /p:Version=${{ steps.version.outputs.version }} -c Release -o package /p:ContinuousIntegrationBuild=true
 
       - name: NuGet Login
         id: login
+        if: github.event_name == 'release'
         uses: NuGet/login@v1
         with:
           user: mikecole
 
       - name: Publish
+        if: github.event_name == 'release'
         run: dotnet nuget push package/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
