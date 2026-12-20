@@ -1,5 +1,3 @@
-using Azure.Core;
-using Azure.Identity;
 using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
@@ -35,15 +33,15 @@ public class ServiceRegistrationTests
         provider.GetRequiredService<ISecretClientFactory>().Should().BeOfType<SecretClientFactory>();
         provider.GetRequiredService<ISecretDiffEngine>().Should().BeOfType<SecretDiffEngine>();
         provider.GetRequiredService<ISecretWriter>().Should().BeOfType<SecretWriter>();
-        provider.GetRequiredService<TokenCredential>().Should().BeOfType<DefaultAzureCredential>();
+        provider.GetRequiredService<ICredentialProvider>().Should().BeOfType<DefaultAzureCredentialProvider>();
     }
 
     [Fact]
-    public void AddServices_SharesOneCredential()
+    public void AddServices_SharesOneCredentialProvider()
     {
         using var provider = BuildProvider();
 
-        provider.GetRequiredService<TokenCredential>().Should()
-            .BeSameAs(provider.GetRequiredService<TokenCredential>());
+        provider.GetRequiredService<ICredentialProvider>().Should()
+            .BeSameAs(provider.GetRequiredService<ICredentialProvider>());
     }
 }

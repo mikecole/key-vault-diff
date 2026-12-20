@@ -20,10 +20,10 @@ public class SecretCommand
         _clientFactory = clientFactory;
     }
 
-    [CliOption(Description = "Source Key Vault name", Required = true)]
+    [CliOption(Description = "Source Key Vault: a name, or a URI or host name for other Azure clouds", Required = true)]
     public string? Source { get; set; }
 
-    [CliOption(Description = "Destination Key Vault name", Required = true)]
+    [CliOption(Description = "Destination Key Vault: a name, or a URI or host name for other Azure clouds", Required = true)]
     public string? Destination { get; set; }
 
     [CliOption(Description = "Print the differences and exit without prompting. Implied when input is redirected.")]
