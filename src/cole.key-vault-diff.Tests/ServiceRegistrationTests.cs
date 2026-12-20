@@ -1,9 +1,8 @@
-using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace tests;
+namespace cole.key_vault_diff.Tests;
 
 public class ServiceRegistrationTests
 {

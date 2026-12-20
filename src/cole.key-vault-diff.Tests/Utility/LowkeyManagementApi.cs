@@ -2,9 +2,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Web;
 
-namespace tests.Utility;
+namespace cole.key_vault_diff.Tests.Utility;
 
-public static class LowKeyManagementApi
+public static class LowkeyManagementApi
 {
     public const string BaseUri = "https://localhost:8443/";
 

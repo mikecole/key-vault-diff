@@ -4,7 +4,7 @@ using cole.key_vault_diff.Secret;
 using FluentAssertions;
 using Moq;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 /// <summary>
 /// Counts how many secret values the engine reads at the same time. lowkey-vault answers too quickly

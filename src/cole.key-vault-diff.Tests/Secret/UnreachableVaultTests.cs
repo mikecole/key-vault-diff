@@ -1,12 +1,11 @@
 using Azure.Core;
 using Azure.Security.KeyVault.Secrets;
-using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
+using cole.key_vault_diff.Tests.Utility;
 using FluentAssertions;
 using Moq;
-using tests.Utility;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 /// <summary>
 /// Runs the real diff engine against a vault address that refuses connections, so the command sees
@@ -21,7 +20,7 @@ public class UnreachableVaultTests
         {
             Retry = { MaxRetries = 2, Delay = TimeSpan.FromMilliseconds(10), Mode = RetryMode.Fixed }
         };
-        var unreachable = new SecretClient(new Uri("https://127.0.0.1:1/"), new NoopCredentials(), options);
+        var unreachable = new SecretClient(new Uri("https://127.0.0.1:1/"), new NoopCredential(), options);
 
         var factory = new Mock<ISecretClientFactory>();
         factory.Setup(f => f.Create(It.IsAny<string>())).Returns(unreachable);

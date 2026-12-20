@@ -2,7 +2,7 @@ using Azure.Security.KeyVault.Certificates;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 public class SecretDiffEngineTests : SecretsTestBase
 {

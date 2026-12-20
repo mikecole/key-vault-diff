@@ -1,7 +1,6 @@
 using System.Text;
-using cole.key_vault_diff;
 
-namespace tests.Utility;
+namespace cole.key_vault_diff.Tests.Utility;
 
 public class ConsoleWrapperStub : IConsoleWrapper
 {

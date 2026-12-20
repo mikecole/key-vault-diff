@@ -1,8 +1,8 @@
 using Azure.Core;
 
-namespace tests.Utility;
+namespace cole.key_vault_diff.Tests.Utility;
 
-public class NoopCredentials : TokenCredential
+public class NoopCredential : TokenCredential
 {
     public override ValueTask<AccessToken> GetTokenAsync(TokenRequestContext requestContext,
         CancellationToken cancellationToken)

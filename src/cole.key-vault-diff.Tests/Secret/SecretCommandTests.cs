@@ -1,13 +1,12 @@
 using Azure;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
+using cole.key_vault_diff.Tests.Utility;
 using FluentAssertions;
 using Moq;
-using tests.Utility;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 public class SecretCommandTests
 {
@@ -433,6 +432,6 @@ Same      =");
 
     private static SecretClient CreateClient(string vaultName)
     {
-        return new SecretClient(SecretClientFactory.GetVaultUri(vaultName), new NoopCredentials());
+        return new SecretClient(SecretClientFactory.GetVaultUri(vaultName), new NoopCredential());
     }
 }

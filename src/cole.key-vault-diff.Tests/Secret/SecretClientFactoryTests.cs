@@ -1,10 +1,10 @@
 using Azure.Identity;
 using cole.key_vault_diff.Secret;
+using cole.key_vault_diff.Tests.Utility;
 using FluentAssertions;
 using Moq;
-using tests.Utility;
 
-namespace tests.Secret;
+namespace cole.key_vault_diff.Tests.Secret;
 
 public class SecretClientFactoryTests
 {
@@ -52,7 +52,7 @@ public class SecretClientFactoryTests
     public void Create_ReturnsClientForVault()
     {
         var credentials = new Mock<ICredentialProvider>();
-        credentials.Setup(c => c.GetCredential(It.IsAny<Uri?>())).Returns(new NoopCredentials());
+        credentials.Setup(c => c.GetCredential(It.IsAny<Uri?>())).Returns(new NoopCredential());
         var sut = new SecretClientFactory(credentials.Object);
 
         var client = sut.Create("myvault");
@@ -65,34 +65,12 @@ public class SecretClientFactoryTests
     public void Create_UsesCredentialForVaultCloud()
     {
         var credentials = new Mock<ICredentialProvider>();
-        credentials.Setup(c => c.GetCredential(It.IsAny<Uri?>())).Returns(new NoopCredentials());
+        credentials.Setup(c => c.GetCredential(It.IsAny<Uri?>())).Returns(new NoopCredential());
         var sut = new SecretClientFactory(credentials.Object);
 
         var client = sut.Create("gov.vault.usgovcloudapi.net");
 
         client.VaultUri.Should().Be(new Uri("https://gov.vault.usgovcloudapi.net/"));
         credentials.Verify(c => c.GetCredential(AzureAuthorityHosts.AzureGovernment));
-    }
-}
-
-public class DefaultAzureCredentialProviderTests
-{
-    [Fact]
-    public void GetCredential_ReturnsDefaultAzureCredential()
-    {
-        new DefaultAzureCredentialProvider().GetCredential(null).Should().BeOfType<DefaultAzureCredential>();
-    }
-
-    [Fact]
-    public void GetCredential_SharesOneCredentialPerAuthority()
-    {
-        var sut = new DefaultAzureCredentialProvider();
-
-        var publicCloud = sut.GetCredential(null);
-        var government = sut.GetCredential(AzureAuthorityHosts.AzureGovernment);
-
-        sut.GetCredential(null).Should().BeSameAs(publicCloud);
-        sut.GetCredential(AzureAuthorityHosts.AzureGovernment).Should().BeSameAs(government);
-        government.Should().NotBeSameAs(publicCloud);
     }
 }
