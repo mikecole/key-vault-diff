@@ -11,6 +11,10 @@ updates:
       xunit:
         patterns:
           - "xunit*"
+    ignore:
+      # DotMake.CommandLine 2+ moves to System.CommandLine 3; that upgrade is tracked in #79.
+      - dependency-name: DotMake.CommandLine
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directories:
