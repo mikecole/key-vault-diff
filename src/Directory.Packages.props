@@ -8,7 +8,7 @@
   <ItemGroup Label="Tool">
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Secrets" Version="4.5.0" />
-    <PackageVersion Include="DotMake.CommandLine" Version="1.7.0" />
+    <PackageVersion Include="DotMake.CommandLine" Version="3.8.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
   </ItemGroup>
 
