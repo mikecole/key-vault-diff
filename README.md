@@ -1,4 +1,7 @@
 # key-vault-diff #
+[![ci](https://github.com/mikecole/key-vault-diff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mikecole/key-vault-diff/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/cole.key-vault-diff)](https://www.nuget.org/packages/cole.key-vault-diff)
+
 This is a tool that will compare the entries in two different Azure Key Vaults and display the differences.
 
 ## To Install ##
