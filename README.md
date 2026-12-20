@@ -2,7 +2,9 @@
 This is a tool that will compare the entries in two different Azure Key Vaults and display the differences.
 
 ## To Install ##
-`dotnet tool install --global cole.key-vault-diff `
+`dotnet tool install --global cole.key-vault-diff`
+
+Requires the .NET 10 runtime or later.
 
 ## To Use ##
 ### Comparing Secrets ###
