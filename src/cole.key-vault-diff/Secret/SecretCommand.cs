@@ -1,4 +1,4 @@
-﻿using Azure.Security.KeyVault.Secrets;
+using Azure.Security.KeyVault.Secrets;
 using DotMake.CommandLine;
 
 namespace cole.key_vault_diff.Secret;

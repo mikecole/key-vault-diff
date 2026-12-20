@@ -1,4 +1,4 @@
-﻿using DotMake.CommandLine;
+using DotMake.CommandLine;
 
 namespace cole.key_vault_diff;
 

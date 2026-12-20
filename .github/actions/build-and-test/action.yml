@@ -1,6 +1,6 @@
 name: Build and test
 description: >
-  Restores and builds the solution, starts lowkey-vault, runs all tests with coverage,
+  Restores the solution, checks its formatting against .editorconfig, builds it, starts lowkey-vault, runs all tests with coverage,
   writes a coverage summary to the job summary and enforces a minimum line coverage.
 
 inputs:
@@ -20,6 +20,11 @@ runs:
     - name: Restore dependencies
       shell: bash
       run: dotnet restore src/
+
+    - name: Check formatting
+      shell: bash
+      # Fails when the code doesn't match .editorconfig. Fix locally with: dotnet format src/
+      run: dotnet format src/ --verify-no-changes --no-restore
 
     - name: Build
       shell: bash

@@ -154,8 +154,15 @@ public class SecretDiffEngineTests : SecretsTestBase
 
         await vaults.SourceClient.SetSecretAsync("Foo", "foo");
         await vaults.DestinationClient.SetSecretAsync("Foo", "foo");
-        if (disableSource) await Disable(vaults.SourceClient, "Foo");
-        if (disableDestination) await Disable(vaults.DestinationClient, "Foo");
+        if (disableSource)
+        {
+            await Disable(vaults.SourceClient, "Foo");
+        }
+
+        if (disableDestination)
+        {
+            await Disable(vaults.DestinationClient, "Foo");
+        }
 
         var sut = new SecretDiffEngine();
         var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);

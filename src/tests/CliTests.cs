@@ -1,4 +1,4 @@
-﻿using System.CommandLine.IO;
+using System.CommandLine.IO;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;

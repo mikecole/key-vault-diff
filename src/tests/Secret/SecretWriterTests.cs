@@ -1,4 +1,4 @@
-﻿using Azure.Security.KeyVault.Secrets;
+using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
 
@@ -49,7 +49,8 @@ public class SecretWriterTests : SecretsTestBase
         copied.ExpiresOn.Should().Be(expiresOn);
         copied.Tags.Should().BeEquivalentTo(new Dictionary<string, string>
         {
-            ["env"] = "dev", ["owner"] = "team-a"
+            ["env"] = "dev",
+            ["owner"] = "team-a"
         });
     }
 

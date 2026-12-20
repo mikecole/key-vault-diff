@@ -32,5 +32,12 @@ The exit code says what was found, following the convention of `terraform plan -
 
 After copying in interactive mode, the exit code reflects the last diff shown.
 
+## Development ##
+Code style is defined in `.editorconfig`. CI fails if `dotnet format` would change anything, so run it before pushing:
+
+`dotnet format src/`
+
+The tests need lowkey-vault running (`docker compose up -d`), and CI requires 100% line coverage.
+
 ## Support ##
 Open a Github Issue.
