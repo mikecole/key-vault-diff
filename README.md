@@ -10,10 +10,35 @@ This is a tool that will compare the entries in two different Azure Key Vaults a
 Requires the .NET 10 runtime or later.
 
 ## To Use ##
+### Signing in ###
+The tool signs in with [`DefaultAzureCredential`](https://learn.microsoft.com/dotnet/api/azure.identity.defaultazurecredential), which tries environment variables, workload or managed identity, and then a developer sign-in such as the Azure CLI (`az login`), Azure PowerShell or Visual Studio.
+
+The signed-in identity needs to list and read secrets in both vaults, and to set secrets in the destination if you copy:
+
+| | Azure RBAC role | Access policy permissions |
+|---|---|---|
+| Compare (both vaults) | Key Vault Secrets User | Get, List |
+| Copy (destination) | Key Vault Secrets Officer | Get, List, Set |
+
 ### Comparing Secrets ###
 `cole.key-vault-diff secret --source <keyvaultname1> --destination <keyvaultname2>`
 
-Short forms: `-s` for `--source`, `-d` for `--destination`.
+Short forms: `-s` for `--source`, `-d` for `--destination`, `-n` for `--no-prompt`.
+
+Each secret is listed with a marker:
+
+| Marker | Meaning |
+|---|---|
+| `+` | Only in the source |
+| `-` | Only in the destination |
+| `=` | In both, with the same value |
+| `~` | In both, with different values |
+| `!` | Disabled in one of the vaults, so its value can't be read or compared |
+
+### Copying new secrets ###
+After the comparison, the tool asks what to do. When there are secrets marked `+`, `[A]` copies all of them to the destination, with its content type, activation and expiry dates, enabled state and tags, and then compares again. `[Q]`, or any other key, quits.
+
+Copying never changes or deletes secrets that already exist in the destination. A secret that is soft-deleted in the destination is skipped: recover or purge it there first.
 
 ### Other Azure clouds ###
 A vault name is looked up in public Azure (`<name>.vault.azure.net`). For other clouds or private endpoints, pass the vault's URI or host name instead:
