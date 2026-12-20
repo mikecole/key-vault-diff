@@ -62,8 +62,10 @@ public class SecretDiffEngineConcurrencyTests
                     Mock.Of<Response>())
             }));
 
-        client.Setup(c => c.GetSecretAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .Returns(async (string name, string _, CancellationToken _) =>
+        // GetSecretAsync(name) binds to the overload with outContentType (Azure.Security.KeyVault.Secrets 4.8+).
+        client.Setup(c => c.GetSecretAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<SecretContentType?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(async (string name, string _, SecretContentType? _, CancellationToken _) =>
             {
                 lock (_lock)
                 {
