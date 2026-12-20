@@ -107,11 +107,31 @@ public class SecretCommand
                 break;
             case ConsoleKey.A:
                 _consoleWrapper.WriteLine("Adding...");
-                foreach (var secret in results.Where(r => r.Operation == DiffOperation.Add))
+                var toAdd = results.Where(r => r.Operation == DiffOperation.Add).ToList();
+                var skipped = new List<string>();
+
+                foreach (var secret in toAdd)
                 {
                     _consoleWrapper.WriteLine($"Writing {secret.KeyName}...");
-                    await _secretWriter.CreateSecret(source, destination, secret.KeyName);
+
+                    try
+                    {
+                        await _secretWriter.CreateSecret(source, destination, secret.KeyName);
+                    }
+                    catch (SecretSoftDeletedException e)
+                    {
+                        skipped.Add(secret.KeyName);
+                        _consoleWrapper.WriteLine($"Skipped {secret.KeyName}: {e.Message}");
+                    }
                 }
+
+                var summary = $"Copied {toAdd.Count - skipped.Count} of {toAdd.Count} new secrets.";
+                if (skipped.Any())
+                {
+                    summary += $" {skipped.Count} skipped: {string.Join(", ", skipped)}";
+                }
+
+                _consoleWrapper.WriteLine(summary);
 
                 await RunAsync();
                 break;
