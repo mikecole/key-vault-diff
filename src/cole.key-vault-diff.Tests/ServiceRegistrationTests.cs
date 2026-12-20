@@ -1,5 +1,5 @@
+using AwesomeAssertions;
 using cole.key_vault_diff.Secret;
-using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace cole.key_vault_diff.Tests;

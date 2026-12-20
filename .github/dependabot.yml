@@ -11,10 +11,6 @@ updates:
       xunit:
         patterns:
           - "xunit*"
-    ignore:
-      # FluentAssertions 8+ requires a paid license for commercial use.
-      - dependency-name: FluentAssertions
-        versions: [">= 8.0.0"]
 
   - package-ecosystem: github-actions
     directories:
