@@ -9,33 +9,9 @@ jobs:
   build_and_test:
     runs-on: ubuntu-latest
     name: pr-verify
-    
+
     steps:
       - uses: actions/checkout@v3
 
-      - name: Setup Dot Net
-        uses: actions/setup-dotnet@v3
-        with:
-          global-json-file: global.json
-
-      - name: Restore Dependencies
-        run: dotnet restore src/
-
-      - name: Build
-        run: dotnet build src/ -c Release
-
-      - name: Start containers
-        run: docker compose up -d
-
-      - name: Wait for lowkey-vault
-        run: |
-          for i in $(seq 1 60); do
-            if curl -skf https://localhost:8443/ping > /dev/null; then exit 0; fi
-            sleep 2
-          done
-          echo "lowkey-vault did not become ready" >&2
-          docker compose logs lowkey-vault
-          exit 1
-
-      - name: Run Tests
-        run: dotnet test src/ -c Release
+      - name: Build and test
+        uses: ./.github/actions/build-and-test

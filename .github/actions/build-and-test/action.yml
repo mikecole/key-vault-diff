@@ -1,0 +1,75 @@
+name: Build and test
+description: >
+  Restores and builds the solution, starts lowkey-vault, runs all tests with coverage,
+  writes a coverage summary to the job summary and enforces a minimum line coverage.
+
+inputs:
+  min-line-coverage:
+    description: Minimum line coverage (percent) of cole.key-vault-diff, excluding generated code.
+    required: false
+    default: '80'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        global-json-file: global.json
+
+    - name: Restore dependencies
+      shell: bash
+      run: dotnet restore src/
+
+    - name: Build
+      shell: bash
+      run: dotnet build src/ -c Release --no-restore
+
+    - name: Start containers
+      shell: bash
+      run: docker compose up -d
+
+    - name: Wait for lowkey-vault
+      shell: bash
+      run: |
+        for i in $(seq 1 60); do
+          if curl -skf https://localhost:8443/ping > /dev/null; then exit 0; fi
+          sleep 2
+        done
+        echo "lowkey-vault did not become ready" >&2
+        docker compose logs lowkey-vault
+        exit 1
+
+    - name: Run tests with coverage
+      shell: bash
+      run: >
+        dotnet test src/ -c Release --no-build
+        --settings src/tests/coverage.runsettings
+        --results-directory "$RUNNER_TEMP/coverage"
+
+    - name: Coverage summary
+      shell: bash
+      run: |
+        dotnet tool install --tool-path "$RUNNER_TEMP/tools" dotnet-reportgenerator-globaltool --version 5.6.3
+        "$RUNNER_TEMP/tools/reportgenerator" \
+          "-reports:$RUNNER_TEMP/coverage/**/coverage.cobertura.xml" \
+          "-targetdir:$RUNNER_TEMP/coverage-report" \
+          "-reporttypes:MarkdownSummaryGithub"
+        cat "$RUNNER_TEMP/coverage-report/SummaryGithub.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Check minimum line coverage
+      shell: bash
+      env:
+        MIN_LINE_COVERAGE: ${{ inputs.min-line-coverage }}
+      run: |
+        report=$(find "$RUNNER_TEMP/coverage" -name coverage.cobertura.xml | head -n 1)
+        python3 - "$report" <<'PY'
+        import os, sys, xml.etree.ElementTree as ET
+        root = ET.parse(sys.argv[1]).getroot()
+        actual = float(root.get("line-rate")) * 100
+        minimum = float(os.environ["MIN_LINE_COVERAGE"])
+        print(f"Line coverage: {actual:.1f}% (minimum {minimum:.0f}%)")
+        if actual < minimum:
+            print(f"::error::Line coverage {actual:.1f}% is below the minimum of {minimum:.0f}%")
+            sys.exit(1)
+        PY
