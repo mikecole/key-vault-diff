@@ -1,9 +1,9 @@
 using System.CommandLine.IO;
+using AwesomeAssertions;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff.Secret;
 using cole.key_vault_diff.Tests.Utility;
 using DotMake.CommandLine;
-using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 

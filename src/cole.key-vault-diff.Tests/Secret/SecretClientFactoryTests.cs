@@ -1,7 +1,7 @@
+using AwesomeAssertions;
 using Azure.Identity;
 using cole.key_vault_diff.Secret;
 using cole.key_vault_diff.Tests.Utility;
-using FluentAssertions;
 using Moq;
 
 namespace cole.key_vault_diff.Tests.Secret;

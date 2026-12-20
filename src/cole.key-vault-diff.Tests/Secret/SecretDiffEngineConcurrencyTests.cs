@@ -1,7 +1,7 @@
+using AwesomeAssertions;
 using Azure;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff.Secret;
-using FluentAssertions;
 using Moq;
 
 namespace cole.key_vault_diff.Tests.Secret;
@@ -27,7 +27,7 @@ public class SecretDiffEngineConcurrencyTests
 
         result.Should().HaveCount(SharedSecrets).And.OnlyContain(r => r.Operation == DiffOperation.Equals);
         _maxInFlight.Should().BeGreaterThan(1, "reads should still run in parallel");
-        _maxInFlight.Should().BeLessOrEqualTo(SecretDiffEngine.DefaultMaxConcurrentReads);
+        _maxInFlight.Should().BeLessThanOrEqualTo(SecretDiffEngine.DefaultMaxConcurrentReads);
     }
 
     [Fact]

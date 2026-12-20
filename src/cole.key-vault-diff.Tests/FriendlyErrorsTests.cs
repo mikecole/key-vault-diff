@@ -1,5 +1,5 @@
+using AwesomeAssertions;
 using Azure;
-using FluentAssertions;
 
 namespace cole.key_vault_diff.Tests;
 
