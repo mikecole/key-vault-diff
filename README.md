@@ -36,7 +36,7 @@ Each secret is listed with a marker:
 | `!` | Disabled in one of the vaults, so its value can't be read or compared |
 
 ### Copying new secrets ###
-After the comparison, the tool asks what to do. When there are secrets marked `+`, `[A]` copies all of them to the destination, with its content type, activation and expiry dates, enabled state and tags, and then compares again. `[Q]`, or any other key, quits.
+After the comparison, the tool asks what to do. When there are secrets marked `+`, `[A]` copies all of them to the destination, with their content type, activation and expiry dates, enabled state and tags, and then compares again. `[Q]`, or any other key, quits.
 
 Copying never changes or deletes secrets that already exist in the destination. A secret that is soft-deleted in the destination is skipped: recover or purge it there first.
 
