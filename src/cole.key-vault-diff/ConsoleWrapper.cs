@@ -1,4 +1,6 @@
-﻿namespace cole.key_vault_diff;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace cole.key_vault_diff;
 
 public interface IConsoleWrapper
 {
@@ -10,6 +12,7 @@ public interface IConsoleWrapper
 
 public class ConsoleWrapper : IConsoleWrapper
 {
+    [ExcludeFromCodeCoverage(Justification = "Console.ReadKey needs an interactive terminal, which test runs don't have.")]
     public ConsoleKeyInfo ReadKey()
     {
         return Console.ReadKey(true);

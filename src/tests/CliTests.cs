@@ -1,0 +1,101 @@
+using System.CommandLine.IO;
+using Azure.Security.KeyVault.Secrets;
+using cole.key_vault_diff;
+using cole.key_vault_diff.Secret;
+using DotMake.CommandLine;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using tests.Utility;
+
+namespace tests;
+
+/// <summary>
+/// Runs the real command-line definition, as users invoke it, through the real service registration.
+/// DotMake keeps its service provider in static state, so every test that runs the CLI lives in this
+/// class (xUnit runs a class's tests one at a time) and sets the provider it needs.
+/// </summary>
+public class CliTests
+{
+    private static async Task<(int ExitCode, string Output, string Error)> Run(
+        Action<IServiceCollection>? overrideServices, params string[] args)
+    {
+        var services = new ServiceCollection();
+        ServiceRegistration.AddServices(services);
+        overrideServices?.Invoke(services);
+        Cli.Ext.SetServiceProvider(services.BuildServiceProvider());
+
+        var console = new TestConsole();
+        var exitCode = await Cli.RunAsync<RootCommand>(args, console: console);
+        return (exitCode, console.Out.ToString() ?? "", console.Error.ToString() ?? "");
+    }
+
+    private static Task<(int ExitCode, string Output, string Error)> Run(params string[] args)
+    {
+        return Run(null, args);
+    }
+
+    [Fact]
+    public async Task Help_ListsSecretCommand()
+    {
+        var (exitCode, output, _) = await Run("--help");
+
+        exitCode.Should().Be(0);
+        output.Should().MatchRegex(@"(?m)^\s+secret\s+Performs a diff on Key Vault secrets");
+    }
+
+    [Fact]
+    public async Task SecretHelp_ListsOptions()
+    {
+        var (exitCode, output, _) = await Run("secret", "--help");
+
+        exitCode.Should().Be(0);
+        output.Should().Contain("-s, --source <source>");
+        output.Should().Contain("-d, --destination <destination>");
+    }
+
+    [Theory]
+    [InlineData(new[] { "secret", "--destination", "b" }, "--source")]
+    [InlineData(new[] { "secret", "-s", "a" }, "--destination")]
+    public async Task Secret_FailsWhenRequiredOptionMissing(string[] args, string missingOption)
+    {
+        var (exitCode, _, error) = await Run(args);
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain($"Option '{missingOption}' is required.");
+    }
+
+    [Fact]
+    public async Task UnknownCommand_Fails()
+    {
+        var (exitCode, _, error) = await Run("secrets", "-s", "a", "-d", "b");
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain("Unrecognized command or argument 'secrets'.");
+    }
+
+    [Theory]
+    [InlineData("-s", "-d")]
+    [InlineData("--source", "--destination")]
+    public async Task Secret_RunsWithParsedVaultNames(string sourceOption, string destinationOption)
+    {
+        var engine = new Mock<ISecretDiffEngine>();
+        engine.Setup(e => e.GetDiff(It.IsAny<SecretClient>(), It.IsAny<SecretClient>()))
+            .ReturnsAsync(new List<SecretDiffResult>());
+        var console = new ConsoleWrapperStub();
+
+        var (exitCode, _, error) = await Run(services =>
+            {
+                services.AddTransient(_ => engine.Object);
+                services.AddTransient<IConsoleWrapper>(_ => console);
+            },
+            "secret", sourceOption, "src-vault", destinationOption, "dst-vault");
+
+        error.Should().BeEmpty();
+        exitCode.Should().Be(0);
+        engine.Verify(e => e.GetDiff(
+            It.Is<SecretClient>(c => c.VaultUri == new Uri("https://src-vault.vault.azure.net/")),
+            It.Is<SecretClient>(c => c.VaultUri == new Uri("https://dst-vault.vault.azure.net/"))));
+        console.GetOutput().Should().Contain("There are no items to compare.");
+    }
+}
