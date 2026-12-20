@@ -96,6 +96,28 @@ public class CliTests
     }
 
     [Fact]
+    public async Task Secret_AcceptsVaultUrisForOtherClouds()
+    {
+        var engine = new Mock<ISecretDiffEngine>();
+        engine.Setup(e => e.GetDiff(It.IsAny<SecretClient>(), It.IsAny<SecretClient>()))
+            .ReturnsAsync(new List<SecretDiffResult>());
+        var console = new ConsoleWrapperStub();
+
+        var (exitCode, _, error) = await Run(services =>
+            {
+                services.AddTransient(_ => engine.Object);
+                services.AddTransient<IConsoleWrapper>(_ => console);
+            },
+            "secret", "-s", "https://src.vault.usgovcloudapi.net/", "-d", "dst.vault.azure.cn", "--no-prompt");
+
+        error.Should().BeEmpty();
+        exitCode.Should().Be(ExitCodes.NoDifferences);
+        engine.Verify(e => e.GetDiff(
+            It.Is<SecretClient>(c => c.VaultUri == new Uri("https://src.vault.usgovcloudapi.net/")),
+            It.Is<SecretClient>(c => c.VaultUri == new Uri("https://dst.vault.azure.cn/"))));
+    }
+
+    [Fact]
     public async Task UnknownCommand_Fails()
     {
         var (exitCode, _, error) = await Run("secrets", "-s", "a", "-d", "b");

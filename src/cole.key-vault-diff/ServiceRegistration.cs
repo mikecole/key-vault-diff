@@ -1,5 +1,3 @@
-using Azure.Core;
-using Azure.Identity;
 using cole.key_vault_diff.Secret;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,7 +7,7 @@ public static class ServiceRegistration
 {
     public static void AddServices(IServiceCollection services)
     {
-        services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
+        services.AddSingleton<ICredentialProvider, DefaultAzureCredentialProvider>();
         services.AddTransient<IConsoleWrapper, ConsoleWrapper>();
         services.AddTransient<ISecretClientFactory, SecretClientFactory>();
         services.AddTransient<ISecretDiffEngine, SecretDiffEngine>();

@@ -10,6 +10,13 @@ This is a tool that will compare the entries in two different Azure Key Vaults a
 
 Short forms: `-s` for `--source`, `-d` for `--destination`.
 
+### Other Azure clouds ###
+A vault name is looked up in public Azure (`<name>.vault.azure.net`). For other clouds or private endpoints, pass the vault's URI or host name instead:
+
+`cole.key-vault-diff secret -s https://myvault.vault.usgovcloudapi.net/ -d myvault2.vault.usgovcloudapi.net`
+
+Sign-in uses the matching authority for Azure Government (`*.vault.usgovcloudapi.net`) and Azure China (`*.vault.azure.cn`). For other clouds, set `AZURE_AUTHORITY_HOST`, or sign in to that cloud with the Azure CLI (`az cloud set`, then `az login`).
+
 ### Scripts and CI ###
 `--no-prompt` prints the differences and exits without asking what to do. It is implied when input is redirected (for example in a CI job).
 
