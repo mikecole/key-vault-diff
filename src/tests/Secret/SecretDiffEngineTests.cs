@@ -104,6 +104,45 @@ public class SecretDiffEngineTests : SecretsTestBase
                 }, options => options.WithStrictOrdering());
     }
 
+    // Key Vault secret names are case-insensitive: "Foo" and "foo" are the same secret.
+    [Theory]
+    [InlineData("foo", "Equals")]
+    [InlineData("different", "Modify")]
+    public async Task GetDiff_MatchesNamesCaseInsensitively(string destinationValue, string expected)
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.SourceClient.SetSecretAsync("Foo", "foo");
+        await vaults.DestinationClient.SetSecretAsync("foo", destinationValue);
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult>
+        {
+            new("Foo", Enum.Parse<DiffOperation>(expected))
+        });
+    }
+
+    [Fact]
+    public async Task GetDiff_DoesNotReportCaseOnlyDifferenceAsAddAndDelete()
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.SourceClient.SetSecretAsync("Connection-String", "a");
+        await vaults.DestinationClient.SetSecretAsync("CONNECTION-STRING", "b");
+        await vaults.SourceClient.SetSecretAsync("Only-In-Source", "c");
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult>
+        {
+            new("Connection-String", DiffOperation.Modify),
+            new("Only-In-Source", DiffOperation.Add)
+        });
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
