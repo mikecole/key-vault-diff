@@ -1,4 +1,4 @@
-﻿using Azure.Security.KeyVault.Certificates;
+using Azure.Security.KeyVault.Certificates;
 using Azure.Security.KeyVault.Secrets;
 using tests.Utility;
 

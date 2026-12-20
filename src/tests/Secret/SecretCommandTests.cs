@@ -1,4 +1,4 @@
-﻿using Azure;
+using Azure;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff;
@@ -33,7 +33,8 @@ public class SecretCommandTests
         _sut = new SecretCommand(_secretDiffEngine.Object, _consoleWrapper, _secretWriter.Object,
             _clientFactory.Object)
         {
-            Source = "source", Destination = "destination"
+            Source = "source",
+            Destination = "destination"
         };
 
         _consoleWrapper.ConsoleKeyQueue.Add(ConsoleKey.Q);

@@ -29,7 +29,8 @@ public class UnreachableVaultTests
 
         var sut = new SecretCommand(new SecretDiffEngine(), console, new SecretWriter(), factory.Object)
         {
-            Source = "source", Destination = "destination"
+            Source = "source",
+            Destination = "destination"
         };
 
         var exitCode = await sut.RunAsync();

@@ -1,4 +1,3 @@
-using Azure.Core;
 using Azure.Identity;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;

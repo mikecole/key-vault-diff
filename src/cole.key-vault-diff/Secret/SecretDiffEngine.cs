@@ -1,4 +1,4 @@
-﻿using Azure.Security.KeyVault.Secrets;
+using Azure.Security.KeyVault.Secrets;
 
 namespace cole.key_vault_diff.Secret;
 

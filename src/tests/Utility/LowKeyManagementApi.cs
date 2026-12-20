@@ -8,7 +8,7 @@ public static class LowKeyManagementApi
 {
     public const string BaseUri = "https://localhost:8443/";
 
-    private static readonly HttpClient Client = CreateClient();
+    private static readonly HttpClient _client = CreateClient();
 
     private static HttpClient CreateClient()
     {
@@ -29,7 +29,7 @@ public static class LowKeyManagementApi
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            var response = await Client.GetAsync("ping", cts.Token);
+            var response = await _client.GetAsync("ping", cts.Token);
             return response.IsSuccessStatusCode;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
@@ -40,7 +40,7 @@ public static class LowKeyManagementApi
 
     public static async Task CreateVault(string vaultUri)
     {
-        var response = await Client.PostAsync("management/vault",
+        var response = await _client.PostAsync("management/vault",
             JsonContent.Create(new { BaseUri = vaultUri, RecoveryLevel = "Recoverable", RecoverableDays = 90 }));
 
         response.EnsureSuccessStatusCode();
@@ -61,7 +61,7 @@ public static class LowKeyManagementApi
         using var request = new HttpRequestMessage(HttpMethod.Delete, requestUri);
         request.Content = JsonContent.Create("");
 
-        var response = await Client.SendAsync(request);
+        var response = await _client.SendAsync(request);
 
         response.EnsureSuccessStatusCode();
     }
