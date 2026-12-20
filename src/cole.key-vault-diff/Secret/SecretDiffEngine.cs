@@ -20,9 +20,10 @@ public class SecretDiffEngine : ISecretDiffEngine
             .Where(c => !c.Managed)
             .ToDictionaryAsync(c => c.Name, StringComparer.OrdinalIgnoreCase);
 
+        // A disabled secret's value can't be read, so it can be neither compared nor copied.
         var newAdds = sourceSecrets
             .Where(c => !destinationSecrets.ContainsKey(c.Key))
-            .Select(c => new SecretDiffResult(c.Key, DiffOperation.Add));
+            .Select(c => new SecretDiffResult(c.Key, IsDisabled(c.Value) ? DiffOperation.Disabled : DiffOperation.Add));
 
         var newDeletes = destinationSecrets
             .Where(c => !sourceSecrets.ContainsKey(c.Key))
@@ -33,8 +34,15 @@ public class SecretDiffEngine : ISecretDiffEngine
                 .Where(c => destinationSecrets.ContainsKey(c.Key))
                 .Select(async c =>
                 {
+                    var destinationProperties = destinationSecrets[c.Key];
+
+                    if (IsDisabled(c.Value) || IsDisabled(destinationProperties))
+                    {
+                        return new SecretDiffResult(c.Key, DiffOperation.Disabled);
+                    }
+
                     var sourceSecret = await sourceClient.GetSecretAsync(c.Key);
-                    var destinationSecret = await destinationClient.GetSecretAsync(destinationSecrets[c.Key].Name);
+                    var destinationSecret = await destinationClient.GetSecretAsync(destinationProperties.Name);
 
                     return new SecretDiffResult(c.Key,
                         sourceSecret.Value.Value.Equals(destinationSecret.Value.Value)
@@ -44,6 +52,11 @@ public class SecretDiffEngine : ISecretDiffEngine
         );
 
         return newAdds.Union(newDeletes).Union(matches).OrderBy(c => c.KeyName).ToList();
+    }
+
+    private static bool IsDisabled(SecretProperties properties)
+    {
+        return properties.Enabled == false;
     }
 }
 
@@ -64,5 +77,6 @@ public enum DiffOperation
     Add,
     Delete,
     Equals,
-    Modify
+    Modify,
+    Disabled
 }

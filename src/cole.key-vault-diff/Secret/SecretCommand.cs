@@ -74,11 +74,19 @@ public class SecretCommand
                 case DiffOperation.Modify:
                     _consoleWrapper.Write("~");
                     break;
+                case DiffOperation.Disabled:
+                    _consoleWrapper.Write("!");
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
 
             _consoleWrapper.WriteLine();
+        }
+
+        if (results.Any(r => r.Operation == DiffOperation.Disabled))
+        {
+            _consoleWrapper.WriteLine("! = disabled: its value can't be read, so it isn't compared or copied.");
         }
 
         _consoleWrapper.WriteLine("Options:");
