@@ -25,9 +25,17 @@ jobs:
         run: dotnet build src/ -c Release
 
       - name: Start containers
-        run: docker-compose up -d
+        run: docker compose up -d
+
+      - name: Wait for lowkey-vault
+        run: |
+          for i in $(seq 1 60); do
+            if curl -skf https://localhost:8443/ping > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "lowkey-vault did not become ready" >&2
+          docker compose logs lowkey-vault
+          exit 1
 
       - name: Run Tests
         run: dotnet test src/ -c Release
-
-      
