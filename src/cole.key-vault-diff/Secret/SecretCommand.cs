@@ -114,14 +114,12 @@ public class SecretCommand
                 {
                     _consoleWrapper.WriteLine($"Writing {secret.KeyName}...");
 
-                    try
-                    {
-                        await _secretWriter.CreateSecret(source, destination, secret.KeyName);
-                    }
-                    catch (SecretSoftDeletedException e)
+                    var writeResult = await _secretWriter.CreateSecret(source, destination, secret.KeyName);
+
+                    if (!writeResult.Succeeded)
                     {
                         skipped.Add(secret.KeyName);
-                        _consoleWrapper.WriteLine($"Skipped {secret.KeyName}: {e.Message}");
+                        _consoleWrapper.WriteLine($"Skipped {secret.KeyName}: {DescribeFailure(writeResult)}");
                     }
                 }
 
@@ -139,5 +137,15 @@ public class SecretCommand
                 _consoleWrapper.Write("Unrecognized. Quitting...");
                 break;
         }
+    }
+
+    private static string DescribeFailure(SecretWriteResult result)
+    {
+        return result.Status switch
+        {
+            SecretWriteStatus.SoftDeletedInDestination =>
+                $"{result.SecretName} is soft-deleted in the destination; recover or purge it first.",
+            _ => throw new ArgumentOutOfRangeException(nameof(result), result.Status, null)
+        };
     }
 }

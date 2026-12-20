@@ -13,14 +13,15 @@ public class SecretWriterTests : SecretsTestBase
         await vaults.SourceClient.SetSecretAsync("Foo", "foo");
 
         var sut = new SecretWriter();
-        await sut.CreateSecret(vaults.SourceClient, vaults.DestinationClient, "Foo");
+        var result = await sut.CreateSecret(vaults.SourceClient, vaults.DestinationClient, "Foo");
 
+        result.Should().Be(SecretWriteResult.Copied("Foo"));
         var secret = await vaults.DestinationClient.GetSecretAsync("Foo");
         secret.Value.Value.Should().Be("foo");
     }
 
     [Fact]
-    public async Task CreateSecret_ThrowsSecretSoftDeletedException_WhenNameIsSoftDeletedInDestination()
+    public async Task CreateSecret_ReturnsSoftDeleted_WhenNameIsSoftDeletedInDestination()
     {
         var vaults = await GetCleanVaults();
 
@@ -30,9 +31,9 @@ public class SecretWriterTests : SecretsTestBase
         await deletion.WaitForCompletionAsync();
 
         var sut = new SecretWriter();
-        var act = () => sut.CreateSecret(vaults.SourceClient, vaults.DestinationClient, "Foo");
+        var result = await sut.CreateSecret(vaults.SourceClient, vaults.DestinationClient, "Foo");
 
-        (await act.Should().ThrowAsync<SecretSoftDeletedException>())
-            .Which.SecretName.Should().Be("Foo");
+        result.Should().Be(SecretWriteResult.SoftDeletedInDestination("Foo"));
+        result.Succeeded.Should().BeFalse();
     }
 }

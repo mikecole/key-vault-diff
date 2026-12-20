@@ -23,6 +23,10 @@ public class SecretCommandTests
 
         SetDiffResults(new List<SecretDiffResult>());
 
+        _secretWriter
+            .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), It.IsAny<string>()))
+            .ReturnsAsync((SecretClient _, SecretClient _, string name) => SecretWriteResult.Copied(name));
+
         _sut = new SecretCommand(_secretDiffEngine.Object, _consoleWrapper, _secretWriter.Object,
             _clientFactory.Object)
         {
@@ -177,7 +181,7 @@ Modify  ~");
 
         _secretWriter
             .Setup(m => m.CreateSecret(It.IsAny<SecretClient>(), It.IsAny<SecretClient>(), "B"))
-            .ThrowsAsync(new SecretSoftDeletedException("B", new Exception("409")));
+            .ReturnsAsync(SecretWriteResult.SoftDeletedInDestination("B"));
 
         await _sut.RunAsync();
 
