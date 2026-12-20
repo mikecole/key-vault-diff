@@ -1,4 +1,4 @@
-using System.CommandLine.IO;
+﻿using System.CommandLine.IO;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
@@ -61,6 +61,7 @@ public class CliTests
         exitCode.Should().Be(0);
         output.Should().Contain("-s, --source <source>");
         output.Should().Contain("-d, --destination <destination>");
+        output.Should().Contain("--no-prompt");
     }
 
     [Theory]
@@ -70,8 +71,28 @@ public class CliTests
     {
         var (exitCode, _, error) = await Run(args);
 
-        exitCode.Should().NotBe(0);
+        exitCode.Should().Be(ExitCodes.Error);
         error.Should().Contain($"Option '{missingOption}' is required.");
+    }
+
+    [Fact]
+    public async Task Secret_ReturnsDifferencesFound_WithNoPrompt()
+    {
+        var engine = new Mock<ISecretDiffEngine>();
+        engine.Setup(e => e.GetDiff(It.IsAny<SecretClient>(), It.IsAny<SecretClient>()))
+            .ReturnsAsync(new List<SecretDiffResult> { new("Foo", DiffOperation.Modify) });
+        var console = new ConsoleWrapperStub();
+
+        var (exitCode, _, error) = await Run(services =>
+            {
+                services.AddTransient(_ => engine.Object);
+                services.AddTransient<IConsoleWrapper>(_ => console);
+            },
+            "secret", "-s", "src-vault", "-d", "dst-vault", "--no-prompt");
+
+        error.Should().BeEmpty();
+        exitCode.Should().Be(ExitCodes.DifferencesFound);
+        console.GetOutput().Should().Contain("Foo  ~");
     }
 
     [Fact]
@@ -79,7 +100,7 @@ public class CliTests
     {
         var (exitCode, _, error) = await Run("secrets", "-s", "a", "-d", "b");
 
-        exitCode.Should().NotBe(0);
+        exitCode.Should().Be(ExitCodes.Error);
         error.Should().Contain("Unrecognized command or argument 'secrets'.");
     }
 

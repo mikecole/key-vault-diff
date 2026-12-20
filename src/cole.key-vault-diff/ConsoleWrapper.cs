@@ -4,6 +4,7 @@ namespace cole.key_vault_diff;
 
 public interface IConsoleWrapper
 {
+    bool IsInputRedirected { get; }
     ConsoleKeyInfo ReadKey();
     void Write(string? value);
     void WriteLine(string? value);
@@ -12,6 +13,8 @@ public interface IConsoleWrapper
 
 public class ConsoleWrapper : IConsoleWrapper
 {
+    public bool IsInputRedirected => Console.IsInputRedirected;
+
     [ExcludeFromCodeCoverage(Justification = "Console.ReadKey needs an interactive terminal, which test runs don't have.")]
     public ConsoleKeyInfo ReadKey()
     {

@@ -1,4 +1,5 @@
 ﻿using Azure.Security.KeyVault.Secrets;
+using cole.key_vault_diff;
 using cole.key_vault_diff.Secret;
 using FluentAssertions;
 using Moq;
@@ -233,6 +234,93 @@ Same      =");
         await _sut.RunAsync();
 
         _consoleWrapper.GetOutput().Should().NotContain("! = disabled");
+    }
+
+    [Fact]
+    public async Task RunAsync_ReturnsNoDifferences_WhenNothingToCompare()
+    {
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.NoDifferences);
+    }
+
+    [Fact]
+    public async Task RunAsync_ReturnsNoDifferences_WhenAllSecretsMatch()
+    {
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Equals), new("B", DiffOperation.Equals) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.NoDifferences);
+    }
+
+    [Theory]
+    [InlineData(DiffOperation.Add)]
+    [InlineData(DiffOperation.Delete)]
+    [InlineData(DiffOperation.Modify)]
+    [InlineData(DiffOperation.Disabled)]
+    public async Task RunAsync_ReturnsDifferencesFound_WhenAnySecretDiffers(DiffOperation operation)
+    {
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Equals), new("B", operation) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.DifferencesFound);
+    }
+
+    [Fact]
+    public async Task RunAsync_ReturnsDifferencesFound_WithUnexpectedInput()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.X };
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Add) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.DifferencesFound);
+    }
+
+    [Fact]
+    public async Task RunAsync_ReturnsCodeForLatestDiff_AfterCopying()
+    {
+        _consoleWrapper.ConsoleKeyQueue = new List<ConsoleKey> { ConsoleKey.A, ConsoleKey.Q };
+        _secretDiffEngine.SetupSequence(m => m.GetDiff(_sourceClient, _destinationClient))
+            .ReturnsAsync(new List<SecretDiffResult> { new("A", DiffOperation.Add) })
+            .ReturnsAsync(new List<SecretDiffResult> { new("A", DiffOperation.Equals) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.NoDifferences);
+    }
+
+    [Fact]
+    public async Task RunAsync_PrintsDiffWithoutPrompting_WithNoPrompt()
+    {
+        _sut.NoPrompt = true;
+        _consoleWrapper.ConsoleKeyQueue.Clear();
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Add) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.DifferencesFound);
+        var output = _consoleWrapper.GetOutput();
+        output.Should().Contain("A  +");
+        output.Should().NotContain("Options:");
+        _secretWriter.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task RunAsync_PrintsDiffWithoutPrompting_WhenInputIsRedirected()
+    {
+        _consoleWrapper.IsInputRedirected = true;
+        _consoleWrapper.ConsoleKeyQueue.Clear();
+        SetDiffResults(new List<SecretDiffResult> { new("A", DiffOperation.Equals) });
+
+        var exitCode = await _sut.RunAsync();
+
+        exitCode.Should().Be(ExitCodes.NoDifferences);
+        var output = _consoleWrapper.GetOutput();
+        output.Should().Contain("A  =");
+        output.Should().NotContain("Options:");
     }
 
     [Theory]

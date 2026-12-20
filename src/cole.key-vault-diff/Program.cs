@@ -3,4 +3,4 @@ using DotMake.CommandLine;
 
 Cli.Ext.ConfigureServices(ServiceRegistration.AddServices);
 
-await Cli.RunAsync<RootCommand>();
+return await Cli.RunAsync<RootCommand>();
