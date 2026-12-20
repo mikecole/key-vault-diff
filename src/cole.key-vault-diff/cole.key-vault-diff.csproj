@@ -12,6 +12,15 @@
     <RollForward>Major</RollForward>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>A .NET tool that compares the secrets in two Azure Key Vaults and can copy the missing ones across.</Description>
+    <Authors>Mike Cole</Authors>
+    <PackageTags>azure;key-vault;keyvault;secrets;diff;compare;dotnet-tool</PackageTags>
+    <PackageProjectUrl>https://github.com/mikecole/key-vault-diff</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mikecole/key-vault-diff</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- Source Link: record the commit and link the PDB to the sources on GitHub. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
   <ItemGroup>
