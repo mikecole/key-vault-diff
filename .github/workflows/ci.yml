@@ -23,7 +23,7 @@ jobs:
       - name: Setup Dot Net
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: ${{ vars.DOTNET_VERSION || '8.0.x' }}
+          global-json-file: global.json
 
       - name: Restore Dependencies
         run: dotnet restore src/
