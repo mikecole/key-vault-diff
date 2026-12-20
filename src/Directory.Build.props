@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- Shared by every project under src/, in every build configuration. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
