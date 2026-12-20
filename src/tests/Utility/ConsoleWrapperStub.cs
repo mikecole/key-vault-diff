@@ -9,6 +9,8 @@ public class ConsoleWrapperStub : IConsoleWrapper
 
     public List<ConsoleKey> ConsoleKeyQueue { get; set; } = new();
 
+    public bool IsInputRedirected { get; set; }
+
     public ConsoleKeyInfo ReadKey()
     {
         if (!ConsoleKeyQueue.Any())
