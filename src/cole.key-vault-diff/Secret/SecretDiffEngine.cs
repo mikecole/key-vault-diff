@@ -11,13 +11,14 @@ public class SecretDiffEngine : ISecretDiffEngine
 {
     public async Task<List<SecretDiffResult>> GetDiff(SecretClient sourceClient, SecretClient destinationClient)
     {
+        // Key Vault secret names are case-insensitive, so "Foo" and "foo" are the same secret.
         var sourceSecrets = await sourceClient.GetPropertiesOfSecretsAsync()
             .Where(c => !c.Managed)
-            .ToDictionaryAsync(c => c.Name);
+            .ToDictionaryAsync(c => c.Name, StringComparer.OrdinalIgnoreCase);
 
         var destinationSecrets = await destinationClient.GetPropertiesOfSecretsAsync()
             .Where(c => !c.Managed)
-            .ToDictionaryAsync(c => c.Name);
+            .ToDictionaryAsync(c => c.Name, StringComparer.OrdinalIgnoreCase);
 
         var newAdds = sourceSecrets
             .Where(c => !destinationSecrets.ContainsKey(c.Key))
@@ -33,7 +34,7 @@ public class SecretDiffEngine : ISecretDiffEngine
                 .Select(async c =>
                 {
                     var sourceSecret = await sourceClient.GetSecretAsync(c.Key);
-                    var destinationSecret = await destinationClient.GetSecretAsync(c.Key);
+                    var destinationSecret = await destinationClient.GetSecretAsync(destinationSecrets[c.Key].Name);
 
                     return new SecretDiffResult(c.Key,
                         sourceSecret.Value.Value.Equals(destinationSecret.Value.Value)
