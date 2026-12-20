@@ -6,7 +6,7 @@ namespace tests.Secret;
 public class SecretWriterTests : SecretsTestBase
 {
     [Fact]
-    public async Task GetDiff_DisplaysAdds_WhenDoNotExistInDestination()
+    public async Task CreateSecret_CopiesValueToDestination()
     {
         var vaults = await GetCleanVaults();
 
