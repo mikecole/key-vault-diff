@@ -13,11 +13,11 @@ public class SecretWriter : ISecretWriter
     public async Task<SecretWriteResult> CreateSecret(SecretClient sourceClient, SecretClient destinationClient,
         string name)
     {
-        var value = await sourceClient.GetSecretAsync(name);
+        KeyVaultSecret source = await sourceClient.GetSecretAsync(name);
 
         try
         {
-            await destinationClient.SetSecretAsync(new KeyVaultSecret(name, value.Value.Value));
+            await destinationClient.SetSecretAsync(CopyOf(source));
         }
         catch (RequestFailedException e) when (e.Status == 409)
         {
@@ -26,5 +26,26 @@ public class SecretWriter : ISecretWriter
         }
 
         return SecretWriteResult.Copied(name);
+    }
+
+    private static KeyVaultSecret CopyOf(KeyVaultSecret source)
+    {
+        var copy = new KeyVaultSecret(source.Name, source.Value)
+        {
+            Properties =
+            {
+                ContentType = source.Properties.ContentType,
+                NotBefore = source.Properties.NotBefore,
+                ExpiresOn = source.Properties.ExpiresOn,
+                Enabled = source.Properties.Enabled
+            }
+        };
+
+        foreach (var tag in source.Properties.Tags)
+        {
+            copy.Properties.Tags[tag.Key] = tag.Value;
+        }
+
+        return copy;
     }
 }
