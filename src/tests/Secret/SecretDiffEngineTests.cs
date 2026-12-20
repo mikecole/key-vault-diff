@@ -143,6 +143,78 @@ public class SecretDiffEngineTests : SecretsTestBase
         });
     }
 
+    // Key Vault refuses to read the value of a disabled secret, so it can't be compared or copied.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task GetDiff_ReportsDisabled_WhenInBothAndDisabledInEither(bool disableSource, bool disableDestination)
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.SourceClient.SetSecretAsync("Foo", "foo");
+        await vaults.DestinationClient.SetSecretAsync("Foo", "foo");
+        if (disableSource) await Disable(vaults.SourceClient, "Foo");
+        if (disableDestination) await Disable(vaults.DestinationClient, "Foo");
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult> { new("Foo", DiffOperation.Disabled) });
+    }
+
+    [Fact]
+    public async Task GetDiff_ReportsDisabled_WhenOnlyInSourceAndDisabled()
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.SourceClient.SetSecretAsync("Foo", "foo");
+        await Disable(vaults.SourceClient, "Foo");
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult> { new("Foo", DiffOperation.Disabled) });
+    }
+
+    [Fact]
+    public async Task GetDiff_ReportsDelete_WhenOnlyInDestinationAndDisabled()
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.DestinationClient.SetSecretAsync("Foo", "foo");
+        await Disable(vaults.DestinationClient, "Foo");
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult> { new("Foo", DiffOperation.Delete) });
+    }
+
+    [Fact]
+    public async Task GetDiff_StillComparesOtherSecrets_WhenOneIsDisabled()
+    {
+        var vaults = await GetCleanVaults();
+
+        await vaults.SourceClient.SetSecretAsync("Disabled", "x");
+        await vaults.DestinationClient.SetSecretAsync("Disabled", "x");
+        await Disable(vaults.SourceClient, "Disabled");
+        await vaults.SourceClient.SetSecretAsync("Same", "a");
+        await vaults.DestinationClient.SetSecretAsync("Same", "a");
+        await vaults.SourceClient.SetSecretAsync("Changed", "a");
+        await vaults.DestinationClient.SetSecretAsync("Changed", "b");
+
+        var sut = new SecretDiffEngine();
+        var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
+
+        result.Should().BeEquivalentTo(new List<SecretDiffResult>
+        {
+            new("Changed", DiffOperation.Modify),
+            new("Disabled", DiffOperation.Disabled),
+            new("Same", DiffOperation.Equals)
+        }, options => options.WithStrictOrdering());
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -170,5 +242,12 @@ public class SecretDiffEngineTests : SecretsTestBase
         var result = await sut.GetDiff(vaults.SourceClient, vaults.DestinationClient);
 
         result.Should().BeEmpty();
+    }
+
+    private static async Task Disable(Azure.Security.KeyVault.Secrets.SecretClient client, string name)
+    {
+        var secret = await client.GetSecretAsync(name);
+        secret.Value.Properties.Enabled = false;
+        await client.UpdateSecretPropertiesAsync(secret.Value.Properties);
     }
 }

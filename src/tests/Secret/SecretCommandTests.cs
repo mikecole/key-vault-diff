@@ -133,7 +133,8 @@ Modify  ~");
             new("Added", DiffOperation.Add),
             new("Deleted", DiffOperation.Delete),
             new("Same", DiffOperation.Equals),
-            new("Changed", DiffOperation.Modify)
+            new("Changed", DiffOperation.Modify),
+            new("Unreadable", DiffOperation.Disabled)
         });
 
         await _sut.RunAsync();
@@ -147,6 +148,34 @@ Modify  ~");
         consoleOutput.Should().NotContain("Writing Deleted...");
         consoleOutput.Should().NotContain("Writing Same...");
         consoleOutput.Should().NotContain("Writing Changed...");
+        consoleOutput.Should().NotContain("Writing Unreadable...");
+    }
+
+    [Fact]
+    public async Task RunAsync_ShowsDisabledMarkerAndLegend_WhenDisabledExist()
+    {
+        SetDiffResults(new List<SecretDiffResult>
+        {
+            new("Disabled", DiffOperation.Disabled),
+            new("Same", DiffOperation.Equals)
+        });
+
+        await _sut.RunAsync();
+
+        var output = _consoleWrapper.GetOutput();
+        output.Should().Contain(@"Disabled  !
+Same      =");
+        output.Should().Contain("! = disabled: its value can't be read, so it isn't compared or copied.");
+    }
+
+    [Fact]
+    public async Task RunAsync_HidesDisabledLegend_WhenNoneDisabled()
+    {
+        SetDiffResults(new List<SecretDiffResult> { new("Same", DiffOperation.Equals) });
+
+        await _sut.RunAsync();
+
+        _consoleWrapper.GetOutput().Should().NotContain("! = disabled");
     }
 
     [Theory]
