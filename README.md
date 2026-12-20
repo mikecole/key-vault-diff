@@ -6,7 +6,9 @@ This is a tool that will compare the entries in two different Azure Key Vaults a
 
 ## To Use ##
 ### Comparing Secrets ###
-`cole.key-vault-diff secrets --source <keyvaultname1> --destination <keyvaultname2>`
+`cole.key-vault-diff secret --source <keyvaultname1> --destination <keyvaultname2>`
+
+Short forms: `-s` for `--source`, `-d` for `--destination`.
 
 ## Support ##
 Open a Github Issue.
