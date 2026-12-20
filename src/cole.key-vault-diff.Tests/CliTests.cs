@@ -1,4 +1,3 @@
-using System.CommandLine.IO;
 using AwesomeAssertions;
 using Azure.Security.KeyVault.Secrets;
 using cole.key_vault_diff.Secret;
@@ -24,9 +23,10 @@ public class CliTests
         overrideServices?.Invoke(services);
         Cli.Ext.SetServiceProvider(services.BuildServiceProvider());
 
-        var console = new TestConsole();
-        var exitCode = await Cli.RunAsync<RootCommand>(args, console: console);
-        return (exitCode, console.Out.ToString() ?? "", console.Error.ToString() ?? "");
+        var output = new StringWriter();
+        var error = new StringWriter();
+        var exitCode = await Cli.RunAsync<RootCommand>(args, new CliSettings { Output = output, Error = error });
+        return (exitCode, output.ToString(), error.ToString());
     }
 
     private static Task<(int ExitCode, string Output, string Error)> Run(params string[] args)
